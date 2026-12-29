@@ -40,7 +40,39 @@
     "documents": [
       "*"
     ],
-    "messages": false
+    "messages": false,
+    "binaries": {
+      "macos-arm64": {
+        "url": "https://github.com/ShangYi7/winc-discord-presence-plugin/releases/download/native-v0.1.0/discord-presence-macos-arm64.zip",
+        "sha256": "78db5c0929a19184225bbd6334453f45513fe02be3aa175ad910e39a9ca03943",
+        "size": 31658871
+      },
+      "macos-x64": {
+        "url": "https://github.com/ShangYi7/winc-discord-presence-plugin/releases/download/native-v0.1.0/discord-presence-macos-x64.zip",
+        "sha256": "6eb04756f96d63c42dfef372e216faf6ae4a54af21f5963c9f30e4fa810bba1a",
+        "size": 34170237
+      },
+      "linux-arm64": {
+        "url": "https://github.com/ShangYi7/winc-discord-presence-plugin/releases/download/native-v0.1.0/discord-presence-linux-arm64.zip",
+        "sha256": "914ced5f9e3f598831636c133685d7163ede44057867a679139fc4efbf6723fe",
+        "size": 40740549
+      },
+      "linux-x64": {
+        "url": "https://github.com/ShangYi7/winc-discord-presence-plugin/releases/download/native-v0.1.0/discord-presence-linux-x64.zip",
+        "sha256": "89cfb961fcef0560efc083b2ebabcfd69b432f4744bc16afa2bcdbad19c1099d",
+        "size": 42751010
+      },
+      "windows-arm64": {
+        "url": "https://github.com/ShangYi7/winc-discord-presence-plugin/releases/download/native-v0.1.0/discord-presence-windows-arm64.zip",
+        "sha256": "4bcfbd18867efb48d819ab8d3bf23758dfd650210ea680faf456a8cc9953e361",
+        "size": 41746622
+      },
+      "windows-x64": {
+        "url": "https://github.com/ShangYi7/winc-discord-presence-plugin/releases/download/native-v0.1.0/discord-presence-windows-x64.zip",
+        "sha256": "e2a545669d4376498adb9b81e76f9059d5015407effe759d3a50c5209809bdd4",
+        "size": 44109033
+      }
+    }
   },
   "contributes": {
     "keybindings": [
