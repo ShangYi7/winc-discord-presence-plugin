@@ -1,0 +1,16 @@
+{
+  "name": "winc-discord-presence-plugin",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.10"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "binaries": "node scripts/binaries.mjs"
+  },
+  "devDependencies": {
+    "bun": "1.5.0"
+  }
+}

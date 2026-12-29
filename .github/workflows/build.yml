@@ -1,0 +1,71 @@
+name: Build
+
+# A native-v* tag also publishes the archives. Never replace a published archive: Winc checks its checksum.
+on:
+  push:
+    branches: [main]
+    tags: ["native-v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each program is built and tested on the platform it is for
+        include:
+          - { platform: macos-arm64, runner: macos-15 }
+          - { platform: macos-x64, runner: macos-15-intel }
+          - { platform: linux-arm64, runner: ubuntu-24.04-arm }
+          - { platform: linux-x64, runner: ubuntu-24.04 }
+          - { platform: windows-arm64, runner: windows-11-arm }
+          - { platform: windows-x64, runner: windows-2025 }
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - name: Test the source and the program
+        run: npm test
+        env:
+          REQUIRE_PROGRAM: "1"
+      - name: Pack
+        working-directory: plugins/discord-presence/.winc-bin
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          archive="../../../dist/discord-presence-${{ matrix.platform }}.zip"
+          if [ "$RUNNER_OS" = Windows ]; then 7z a -tzip "$archive" .; else zip -r "$archive" .; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.platform }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/native-v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - run: gh release create "$TAG" dist/*.zip --verify-tag --title "$TAG" --notes "Built by $RUN"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

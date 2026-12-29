@@ -1,0 +1,871 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "code",
+  "license": "MIT",
+  "id": "shangyi7.discord-presence",
+  "name": "%plugin.name%",
+  "description": "%plugin.description%",
+  "version": "0.1.0",
+  "winc": ">=0.4.0",
+  "categories": [
+    "tools"
+  ],
+  "permissions": [
+    "file",
+    {
+      "kind": "process",
+      "command": "${plugin:dir}/.winc-bin/winc-discord-presence"
+    },
+    {
+      "kind": "process",
+      "command": "${plugin:dir}/.winc-bin/winc-discord-presence.exe"
+    },
+    {
+      "kind": "process",
+      "command": "git"
+    }
+  ],
+  "main": {
+    "command": {
+      "macos": "${plugin:dir}/.winc-bin/winc-discord-presence",
+      "linux": "${plugin:dir}/.winc-bin/winc-discord-presence",
+      "windows": "${plugin:dir}/.winc-bin/winc-discord-presence.exe"
+    },
+    "platforms": [
+      "macos",
+      "linux",
+      "windows"
+    ],
+    "documents": [
+      "*"
+    ],
+    "messages": false
+  },
+  "contributes": {
+    "keybindings": [
+      {
+        "key": "ctrl+alt+shift+d",
+        "command": "main:shangyi7.discord-presence.menu"
+      }
+    ],
+    "settings": [
+      {
+        "key": "enable",
+        "title": "%setting.enable.title%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "app.id",
+        "title": "%setting.app.id.title%",
+        "description": "%setting.app.id.description%",
+        "type": "string",
+        "default": "",
+        "placeholder": "1587461517450682491",
+        "pattern": "^(?:[0-9]{17,20})?$",
+        "patternMessage": "%setting.app.id.invalid%"
+      },
+      {
+        "key": "app.privacyMode.enable",
+        "title": "%setting.app.privacyMode.enable.title%",
+        "description": "%setting.app.privacyMode.enable.description%",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "app.whitelistEnabled",
+        "title": "%setting.app.whitelistEnabled.title%",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "app.whitelist",
+        "title": "%setting.app.whitelist.title%",
+        "description": "%setting.app.whitelist.description%",
+        "type": "string",
+        "default": "",
+        "multiline": true,
+        "when": {
+          "settings": {
+            "app.whitelistEnabled": true
+          }
+        }
+      },
+      {
+        "key": "app.whitelistIsBlacklist",
+        "title": "%setting.app.whitelistIsBlacklist.title%",
+        "type": "boolean",
+        "default": false,
+        "when": {
+          "settings": {
+            "app.whitelistEnabled": true
+          }
+        }
+      },
+      {
+        "key": "status.showElapsedTime",
+        "title": "%setting.status.showElapsedTime.title%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "status.resetElapsedTimePerFile",
+        "title": "%setting.status.resetElapsedTimePerFile.title%",
+        "type": "boolean",
+        "default": false,
+        "when": {
+          "settings": {
+            "status.showElapsedTime": true
+          }
+        }
+      },
+      {
+        "key": "status.idle.check",
+        "title": "%setting.status.idle.check.title%",
+        "description": "%setting.status.idle.check.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "status.idle.timeout",
+        "title": "%setting.status.idle.timeout.title%",
+        "description": "%setting.status.idle.timeout.description%",
+        "type": "number",
+        "default": 300,
+        "min": 0,
+        "max": 86400,
+        "integer": true,
+        "when": {
+          "settings": {
+            "status.idle.check": true
+          }
+        }
+      },
+      {
+        "key": "status.idle.enabled",
+        "title": "%setting.status.idle.enabled.title%",
+        "description": "%setting.status.idle.enabled.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "status.idle.disconnectOnIdle",
+        "title": "%setting.status.idle.disconnectOnIdle.title%",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "status.idle.resetElapsedTime",
+        "title": "%setting.status.idle.resetElapsedTime.title%",
+        "type": "boolean",
+        "default": false,
+        "when": {
+          "settings": {
+            "status.idle.disconnectOnIdle": true
+          }
+        }
+      },
+      {
+        "key": "status.problems.enabled",
+        "title": "%setting.status.problems.enabled.title%",
+        "description": "%setting.status.problems.enabled.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "status.problems.text",
+        "title": "%setting.status.problems.text.title%",
+        "description": "%setting.status.problems.text.description%",
+        "type": "string",
+        "default": "- {problems_count} {problems_pluralize} found",
+        "when": {
+          "settings": {
+            "status.problems.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.problems.countedSeverities",
+        "title": "%setting.status.problems.countedSeverities.title%",
+        "type": "flags",
+        "default": [
+          "error",
+          "warning"
+        ],
+        "options": [
+          "error",
+          "warning",
+          "info",
+          "hint"
+        ],
+        "optionLabels": [
+          "%setting.severity.error%",
+          "%setting.severity.warning%",
+          "%setting.severity.info%",
+          "%setting.severity.hint%"
+        ],
+        "when": {
+          "settings": {
+            "status.problems.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.details.enabled",
+        "title": "%setting.status.details.enabled.title%",
+        "description": "%setting.status.details.enabled.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "status.details.text.editing",
+        "title": "%setting.status.details.text.editing.title%",
+        "type": "string",
+        "default": "In {workspace} {problems}",
+        "when": {
+          "settings": {
+            "status.details.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.details.text.viewing",
+        "title": "%setting.status.details.text.viewing.title%",
+        "type": "string",
+        "default": "In {workspace} {problems}",
+        "when": {
+          "settings": {
+            "status.details.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.details.text.idle",
+        "title": "%setting.status.details.text.idle.title%",
+        "type": "string",
+        "default": "Idling",
+        "when": {
+          "settings": {
+            "status.details.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.details.text.notInFile",
+        "title": "%setting.status.details.text.notInFile.title%",
+        "type": "string",
+        "default": "Not in a file!",
+        "when": {
+          "settings": {
+            "status.details.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.details.idle.enabled",
+        "title": "%setting.status.details.idle.enabled.title%",
+        "type": "boolean",
+        "default": true,
+        "when": {
+          "settings": {
+            "status.details.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.state.enabled",
+        "title": "%setting.status.state.enabled.title%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "status.state.text.editing",
+        "title": "%setting.status.state.text.editing.title%",
+        "type": "string",
+        "default": "Working on {file_name}{file_extension}:{current_line}:{current_column}",
+        "when": {
+          "settings": {
+            "status.state.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.state.text.viewing",
+        "title": "%setting.status.state.text.viewing.title%",
+        "type": "string",
+        "default": "Viewing {file_name}{file_extension}",
+        "when": {
+          "settings": {
+            "status.state.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.state.text.idle",
+        "title": "%setting.status.state.text.idle.title%",
+        "type": "string",
+        "default": "",
+        "when": {
+          "settings": {
+            "status.state.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.state.text.notInFile",
+        "title": "%setting.status.state.text.notInFile.title%",
+        "type": "string",
+        "default": "",
+        "when": {
+          "settings": {
+            "status.state.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.state.idle.enabled",
+        "title": "%setting.status.state.idle.enabled.title%",
+        "type": "boolean",
+        "default": true,
+        "when": {
+          "settings": {
+            "status.state.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.details.text.noWorkSpaceText",
+        "title": "%setting.status.details.text.noWorkSpaceText.title%",
+        "description": "%setting.status.details.text.noWorkSpaceText.description%",
+        "type": "string",
+        "default": "no workspace"
+      },
+      {
+        "key": "status.image.large.editing.key",
+        "title": "%setting.status.image.large.editing.key.title%",
+        "description": "%setting.status.image.large.editing.key.description%",
+        "type": "string",
+        "default": "{icons}/{lang_icon}.png"
+      },
+      {
+        "key": "status.image.large.editing.text",
+        "title": "%setting.status.image.large.editing.text.title%",
+        "type": "string",
+        "default": "Editing {a_LANG} file"
+      },
+      {
+        "key": "status.image.large.viewing.key",
+        "title": "%setting.status.image.large.viewing.key.title%",
+        "type": "string",
+        "default": "{icons}/{lang_icon}.png"
+      },
+      {
+        "key": "status.image.large.viewing.text",
+        "title": "%setting.status.image.large.viewing.text.title%",
+        "type": "string",
+        "default": "Viewing {a_LANG} file"
+      },
+      {
+        "key": "status.image.large.idle.key",
+        "title": "%setting.status.image.large.idle.key.title%",
+        "type": "string",
+        "default": "{icons}/idle.png"
+      },
+      {
+        "key": "status.image.large.idle.text",
+        "title": "%setting.status.image.large.idle.text.title%",
+        "type": "string",
+        "default": "Idling"
+      },
+      {
+        "key": "status.image.large.notInFile.key",
+        "title": "%setting.status.image.large.notInFile.key.title%",
+        "type": "string",
+        "default": "{icons}/idle.png"
+      },
+      {
+        "key": "status.image.large.notInFile.text",
+        "title": "%setting.status.image.large.notInFile.text.title%",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "status.image.small.editing.key",
+        "title": "%setting.status.image.small.editing.key.title%",
+        "description": "%setting.status.image.small.editing.key.description%",
+        "type": "string",
+        "default": "https://winc.si/apple-touch-icon.png"
+      },
+      {
+        "key": "status.image.small.editing.text",
+        "title": "%setting.status.image.small.editing.text.title%",
+        "type": "string",
+        "default": "{app_name}"
+      },
+      {
+        "key": "status.image.small.viewing.key",
+        "title": "%setting.status.image.small.viewing.key.title%",
+        "type": "string",
+        "default": "https://winc.si/apple-touch-icon.png"
+      },
+      {
+        "key": "status.image.small.viewing.text",
+        "title": "%setting.status.image.small.viewing.text.title%",
+        "type": "string",
+        "default": "{app_name}"
+      },
+      {
+        "key": "status.image.small.idle.key",
+        "title": "%setting.status.image.small.idle.key.title%",
+        "type": "string",
+        "default": "https://winc.si/apple-touch-icon.png"
+      },
+      {
+        "key": "status.image.small.idle.text",
+        "title": "%setting.status.image.small.idle.text.title%",
+        "type": "string",
+        "default": "zZz"
+      },
+      {
+        "key": "status.image.small.notInFile.key",
+        "title": "%setting.status.image.small.notInFile.key.title%",
+        "type": "string",
+        "default": "https://winc.si/apple-touch-icon.png"
+      },
+      {
+        "key": "status.image.small.notInFile.text",
+        "title": "%setting.status.image.small.notInFile.text.title%",
+        "type": "string",
+        "default": "Snoozin..."
+      },
+      {
+        "key": "status.buttons.button1.enabled",
+        "title": "%setting.status.buttons.button1.enabled.title%",
+        "description": "%setting.status.buttons.button1.enabled.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "status.buttons.button1.git.active.enabled",
+        "title": "%setting.status.buttons.button1.git.active.enabled.title%",
+        "type": "boolean",
+        "default": true,
+        "when": {
+          "settings": {
+            "status.buttons.button1.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button1.git.active.label",
+        "title": "%setting.status.buttons.button1.git.active.label.title%",
+        "type": "string",
+        "default": "View Repository",
+        "when": {
+          "settings": {
+            "status.buttons.button1.enabled": true,
+            "status.buttons.button1.git.active.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button1.git.active.url",
+        "title": "%setting.status.buttons.button1.git.active.url.title%",
+        "type": "string",
+        "default": "{git_url}",
+        "placeholder": "https://",
+        "when": {
+          "settings": {
+            "status.buttons.button1.enabled": true,
+            "status.buttons.button1.git.active.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button1.git.idle.enabled",
+        "title": "%setting.status.buttons.button1.git.idle.enabled.title%",
+        "type": "boolean",
+        "default": true,
+        "when": {
+          "settings": {
+            "status.buttons.button1.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button1.git.idle.label",
+        "title": "%setting.status.buttons.button1.git.idle.label.title%",
+        "type": "string",
+        "default": "View Repository",
+        "when": {
+          "settings": {
+            "status.buttons.button1.enabled": true,
+            "status.buttons.button1.git.idle.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button1.git.idle.url",
+        "title": "%setting.status.buttons.button1.git.idle.url.title%",
+        "type": "string",
+        "default": "{git_url}",
+        "placeholder": "https://",
+        "when": {
+          "settings": {
+            "status.buttons.button1.enabled": true,
+            "status.buttons.button1.git.idle.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button1.active.enabled",
+        "title": "%setting.status.buttons.button1.active.enabled.title%",
+        "type": "boolean",
+        "default": false,
+        "when": {
+          "settings": {
+            "status.buttons.button1.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button1.active.label",
+        "title": "%setting.status.buttons.button1.active.label.title%",
+        "type": "string",
+        "default": "",
+        "when": {
+          "settings": {
+            "status.buttons.button1.enabled": true,
+            "status.buttons.button1.active.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button1.active.url",
+        "title": "%setting.status.buttons.button1.active.url.title%",
+        "type": "string",
+        "default": "",
+        "placeholder": "https://",
+        "when": {
+          "settings": {
+            "status.buttons.button1.enabled": true,
+            "status.buttons.button1.active.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button1.idle.enabled",
+        "title": "%setting.status.buttons.button1.idle.enabled.title%",
+        "type": "boolean",
+        "default": false,
+        "when": {
+          "settings": {
+            "status.buttons.button1.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button1.idle.label",
+        "title": "%setting.status.buttons.button1.idle.label.title%",
+        "type": "string",
+        "default": "",
+        "when": {
+          "settings": {
+            "status.buttons.button1.enabled": true,
+            "status.buttons.button1.idle.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button1.idle.url",
+        "title": "%setting.status.buttons.button1.idle.url.title%",
+        "type": "string",
+        "default": "",
+        "placeholder": "https://",
+        "when": {
+          "settings": {
+            "status.buttons.button1.enabled": true,
+            "status.buttons.button1.idle.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button2.enabled",
+        "title": "%setting.status.buttons.button2.enabled.title%",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "status.buttons.button2.git.active.enabled",
+        "title": "%setting.status.buttons.button2.git.active.enabled.title%",
+        "type": "boolean",
+        "default": false,
+        "when": {
+          "settings": {
+            "status.buttons.button2.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button2.git.active.label",
+        "title": "%setting.status.buttons.button2.git.active.label.title%",
+        "type": "string",
+        "default": "",
+        "when": {
+          "settings": {
+            "status.buttons.button2.enabled": true,
+            "status.buttons.button2.git.active.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button2.git.active.url",
+        "title": "%setting.status.buttons.button2.git.active.url.title%",
+        "type": "string",
+        "default": "",
+        "placeholder": "https://",
+        "when": {
+          "settings": {
+            "status.buttons.button2.enabled": true,
+            "status.buttons.button2.git.active.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button2.git.idle.enabled",
+        "title": "%setting.status.buttons.button2.git.idle.enabled.title%",
+        "type": "boolean",
+        "default": false,
+        "when": {
+          "settings": {
+            "status.buttons.button2.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button2.git.idle.label",
+        "title": "%setting.status.buttons.button2.git.idle.label.title%",
+        "type": "string",
+        "default": "",
+        "when": {
+          "settings": {
+            "status.buttons.button2.enabled": true,
+            "status.buttons.button2.git.idle.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button2.git.idle.url",
+        "title": "%setting.status.buttons.button2.git.idle.url.title%",
+        "type": "string",
+        "default": "",
+        "placeholder": "https://",
+        "when": {
+          "settings": {
+            "status.buttons.button2.enabled": true,
+            "status.buttons.button2.git.idle.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button2.active.enabled",
+        "title": "%setting.status.buttons.button2.active.enabled.title%",
+        "type": "boolean",
+        "default": false,
+        "when": {
+          "settings": {
+            "status.buttons.button2.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button2.active.label",
+        "title": "%setting.status.buttons.button2.active.label.title%",
+        "type": "string",
+        "default": "",
+        "when": {
+          "settings": {
+            "status.buttons.button2.enabled": true,
+            "status.buttons.button2.active.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button2.active.url",
+        "title": "%setting.status.buttons.button2.active.url.title%",
+        "type": "string",
+        "default": "",
+        "placeholder": "https://",
+        "when": {
+          "settings": {
+            "status.buttons.button2.enabled": true,
+            "status.buttons.button2.active.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button2.idle.enabled",
+        "title": "%setting.status.buttons.button2.idle.enabled.title%",
+        "type": "boolean",
+        "default": false,
+        "when": {
+          "settings": {
+            "status.buttons.button2.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button2.idle.label",
+        "title": "%setting.status.buttons.button2.idle.label.title%",
+        "type": "string",
+        "default": "",
+        "when": {
+          "settings": {
+            "status.buttons.button2.enabled": true,
+            "status.buttons.button2.idle.enabled": true
+          }
+        }
+      },
+      {
+        "key": "status.buttons.button2.idle.url",
+        "title": "%setting.status.buttons.button2.idle.url.title%",
+        "type": "string",
+        "default": "",
+        "placeholder": "https://",
+        "when": {
+          "settings": {
+            "status.buttons.button2.enabled": true,
+            "status.buttons.button2.idle.enabled": true
+          }
+        }
+      },
+      {
+        "key": "ignore.workspaces",
+        "title": "%setting.ignore.workspaces.title%",
+        "description": "%setting.ignore.workspaces.description%",
+        "type": "string",
+        "default": "",
+        "multiline": true
+      },
+      {
+        "key": "ignore.workspacesText",
+        "title": "%setting.ignore.workspacesText.title%",
+        "description": "%setting.ignore.workspacesText.description%",
+        "type": "string",
+        "default": "",
+        "multiline": true
+      },
+      {
+        "key": "ignore.repositories",
+        "title": "%setting.ignore.repositories.title%",
+        "description": "%setting.ignore.repositories.description%",
+        "type": "string",
+        "default": "",
+        "multiline": true
+      },
+      {
+        "key": "ignore.organizations",
+        "title": "%setting.ignore.organizations.title%",
+        "description": "%setting.ignore.organizations.description%",
+        "type": "string",
+        "default": "",
+        "multiline": true
+      },
+      {
+        "key": "ignore.gitHosts",
+        "title": "%setting.ignore.gitHosts.title%",
+        "description": "%setting.ignore.gitHosts.description%",
+        "type": "string",
+        "default": "",
+        "multiline": true
+      },
+      {
+        "key": "file.size.humanReadable",
+        "title": "%setting.file.size.humanReadable.title%",
+        "description": "%setting.file.size.humanReadable.description%",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "file.size.standard",
+        "title": "%setting.file.size.standard.title%",
+        "type": "choice",
+        "default": "iec",
+        "options": [
+          "iec",
+          "jedec"
+        ],
+        "optionLabels": [
+          "KiB, MiB",
+          "KB, MB"
+        ],
+        "when": {
+          "settings": {
+            "file.size.humanReadable": true
+          }
+        }
+      },
+      {
+        "key": "file.size.round",
+        "title": "%setting.file.size.round.title%",
+        "type": "number",
+        "default": 2,
+        "min": 0,
+        "max": 10,
+        "integer": true,
+        "when": {
+          "settings": {
+            "file.size.humanReadable": true
+          }
+        }
+      },
+      {
+        "key": "file.size.spacer",
+        "title": "%setting.file.size.spacer.title%",
+        "type": "string",
+        "default": " "
+      },
+      {
+        "key": "behaviour.additionalFileMapping",
+        "title": "%setting.behaviour.additionalFileMapping.title%",
+        "description": "%setting.behaviour.additionalFileMapping.description%",
+        "type": "string",
+        "default": "",
+        "multiline": true
+      },
+      {
+        "key": "behaviour.statusBarAlignment",
+        "title": "%setting.behaviour.statusBarAlignment.title%",
+        "type": "choice",
+        "default": "right",
+        "options": [
+          "left",
+          "right"
+        ],
+        "optionLabels": [
+          "%setting.align.left%",
+          "%setting.align.right%"
+        ]
+      },
+      {
+        "key": "behaviour.suppressNotifications",
+        "title": "%setting.behaviour.suppressNotifications.title%",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "behaviour.suppressRpcCouldNotConnect",
+        "title": "%setting.behaviour.suppressRpcCouldNotConnect.title%",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "behaviour.debug",
+        "title": "%setting.behaviour.debug.title%",
+        "type": "boolean",
+        "default": false
+      }
+    ]
+  }
+}
