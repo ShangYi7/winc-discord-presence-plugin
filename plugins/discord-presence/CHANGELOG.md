@@ -1,7 +1,14 @@
 # Changelog
 
-## 更新日期: 2026-12-30
-### 更動項目
+## 0.1.1 (2026-12-30)
+
+### 公開更新摘要
+- **View Repository 按鈕預設關閉**：全新安裝或重設設定時，Discord 狀態上的「View Repository」按鈕預設為關閉，避免在未手動開啟的情況下顯示私有儲存庫或內部 Git 主機網址；已手動儲存過開關值的使用者會保留原本設定，也可以隨時於設定中自行切換。
+- **三語說明與導覽修正**：補齊專案首頁的簡體中文說明與三語語言列入口，並調整插件內建的英文、繁體中文與簡體中文說明導覽，避免在 Winc 概覽畫面出現看似可點擊卻無反應的頂部語言列。
+- **跨平台測試與資產發布**：修正 Discord 頻率限制測試在負載較高環境下的偶發排程失敗，並以來源提交 `8206f51657325048f799ade0662b12f594d08101` 透過六平台 CI 建置與測試後發布 `native-v0.1.1` 原生執行檔。
+
+### 更動項目（更新日期: 2026-12-30）
+- 升版至 `0.1.1` 並以 `npm run binaries -- native-v0.1.1` 寫入六平台 `native-v0.1.1` 下載網址、大小與 SHA-256 校驗碼（來源提交 `8206f51657325048f799ade0662b12f594d08101`）。
 - 將「View Repository」按鈕（`status.buttons.button1.enabled`）預設改為關閉，避免在未手動啟用時把私有儲存庫或內部 Git 主機網址顯示在 Discord 狀態上。
 - 調整 `plugins/discord-presence/plugin.json` 中 `status.buttons.button1.enabled` 的預設值為 `false`（沿用既有設定鍵並保留手動切換與既有儲存值）；於 `plugins/discord-presence/lib/presence.mjs` 的 `expand` 補上空值處理，避免舊設定缺少欄位時發生錯誤。
 - 更新英文、繁體中文與簡體中文插件說明的隱私章節，改為反映按鈕 1（View Repository）預設關閉。
