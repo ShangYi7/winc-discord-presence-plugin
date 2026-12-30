@@ -88,17 +88,23 @@ test("caret moves leave one update free, and the limit is never exceeded", async
   const address = pipe();
   const fake = await fakeDiscord(t, address, accept);
   const { discord } = client(t, { paths: [address], windowMs: 60_000, minorMs: 0 });
-  const change = async (details, options) => {
-    discord.setActivity({ details }, options);
-    await new Promise((resolve) => setTimeout(resolve, 40));
-  };
   discord.start("1");
   await until(() => activities(fake).length === 1);
-  for (let i = 0; i < 6; i++) await change(`caret ${i}`, { minor: true });
+  // 前三次游標移動依序消耗第 2 至第 4 個更新額度，以同步條件等待 IPC 送達，避免依賴固定延遲
+  for (let i = 0; i < 3; i++) {
+    discord.setActivity({ details: `caret ${i}` }, { minor: true });
+    await until(() => activities(fake).length === i + 2);
+  }
+  // 後續游標移動必須保留最後一個更新額度給高優先級切換
+  for (let i = 3; i < 6; i++) discord.setActivity({ details: `caret ${i}` }, { minor: true });
+  await new Promise((resolve) => setTimeout(resolve, 60));
   assert.equal(activities(fake).length, 4);
-  await change("switched");
+  discord.setActivity({ details: "switched" });
+  await until(() => activities(fake).length === 5);
   assert.deepEqual(activities(fake).at(-1), { details: "switched" });
-  await change("switched again");
+  // 同視窗內的第 6 次更新不得突破頻率上限
+  discord.setActivity({ details: "switched again" });
+  await new Promise((resolve) => setTimeout(resolve, 60));
   assert.equal(activities(fake).length, 5);
 });
 

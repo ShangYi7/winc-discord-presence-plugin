@@ -1,6 +1,6 @@
 # Winc Discord Presence
 
-[English](README.md) · 繁體中文
+[English](README.md) · 繁體中文 · [简体中文](README.zh-CN.md)
 
 這個 [Winc](https://winc.si) 插件會把你正在編輯的內容顯示在 Discord 狀態上。安裝和設定方式請看[插件說明](plugins/discord-presence/README.zh-Hant.md)。
 

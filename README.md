@@ -1,6 +1,6 @@
 # Winc Discord Presence
 
-English · [繁體中文](README.zh-Hant.md)
+English · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-CN.md)
 
 A [Winc](https://winc.si) plugin that shows what you are working on in your Discord status. See the [plugin README](plugins/discord-presence) for setup.
 
