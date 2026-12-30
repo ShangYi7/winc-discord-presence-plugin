@@ -48,7 +48,7 @@ The text, image and button settings accept these variables:
 
 ## Privacy
 
-- People who can see your Discord status can see the file name, the project name and, through the View Repository button, the address of the Git repository, even a private one. To avoid this, turn on privacy mode, hide the project or repository in the settings, or turn off button 1.
+- People who can see your Discord status can see the file name and the project name. Button 1 (View Repository) is off by default; if you turn it on, it shows the address of the Git repository, even a private one. To avoid sharing these details, turn on privacy mode, hide the project or repository in the settings, or keep button 1 off.
 - The plugin removes tokens and user names from Git addresses.
 - Winc starts the plugin with your documents only if it has the file permission, and then passes it their text. The plugin counts the lines and does not store or send the text.
 - The plugin sends your status only to the Discord app on your computer. Discord loads the language icons from the VSCord repository on GitHub and the Winc icon from winc.si.

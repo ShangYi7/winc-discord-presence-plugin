@@ -476,7 +476,7 @@
         "title": "%setting.status.buttons.button1.enabled.title%",
         "description": "%setting.status.buttons.button1.enabled.description%",
         "type": "boolean",
-        "default": true
+        "default": false
       },
       {
         "key": "status.buttons.button1.git.active.enabled",

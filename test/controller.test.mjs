@@ -60,9 +60,46 @@ test("shows the file, caret, Git branch, size and line count", async (t) => {
   open();
   send("selectionChanged", { document: 1, selections: [{ start: { line: 2, column: 3 }, end: { line: 9, column: 9 }, reversed: true }] });
   await until(() => world.activity.state === "alu 2:3 main 2 KiB 2");
-  await until(() => world.activity.buttons?.[0].url === "https://github.com/me/cpu");
+  assert.equal(world.activity.buttons, undefined);
+  assert.doesNotMatch(JSON.stringify(world.activity), /github\.com\/me\/cpu/);
   send("activeEditorChanged", { document: null });
   assert.equal(world.activity.details, "Not in a file!");
+});
+
+test("View Repository button defaults off, handles missing legacy key, and toggles via settingsChanged", async (t) => {
+  const text = "{file_name} {git_branch}";
+  const { world, send, open } = setup(t, { settings: { "status.state.text.editing": text } });
+  open();
+  await until(() => world.activity.state === "alu main");
+  assert.equal(world.activity.buttons, undefined);
+  assert.doesNotMatch(JSON.stringify(world.activity), /github\.com\/me\/cpu/);
+
+  // Legacy settings missing status.buttons.button1.enabled keep the button off
+  const missingKeySettings = settingsWith({ "status.state.text.editing": text });
+  delete missingKeySettings["status.buttons.button1.enabled"];
+  send("settingsChanged", { settings: missingKeySettings });
+  assert.equal(world.activity.buttons, undefined);
+  assert.doesNotMatch(JSON.stringify(world.activity), /github\.com\/me\/cpu/);
+
+  // Manually turning button 1 on shows View Repository, and turning it off hides it again
+  send("settingsChanged", { settings: settingsWith({ "status.state.text.editing": text, "status.buttons.button1.enabled": true }) });
+  assert.deepEqual(world.activity.buttons, [{ label: "View Repository", url: "https://github.com/me/cpu" }]);
+
+  send("settingsChanged", { settings: settingsWith({ "status.state.text.editing": text, "status.buttons.button1.enabled": false }) });
+  assert.equal(world.activity.buttons, undefined);
+  assert.doesNotMatch(JSON.stringify(world.activity), /github\.com\/me\/cpu/);
+
+  // Resetting to defaults keeps the button off
+  send("settingsChanged", { settings: settingsWith() });
+  assert.equal(world.activity.buttons, undefined);
+  assert.doesNotMatch(JSON.stringify(world.activity), /github\.com\/me\/cpu/);
+});
+
+test("preserves saved status.buttons.button1.enabled value on initialize", async (t) => {
+  const { world, open } = setup(t, { settings: { "status.buttons.button1.enabled": true } });
+  open();
+  await until(() => world.activity.buttons?.[0]?.url === "https://github.com/me/cpu");
+  assert.deepEqual(world.activity.buttons, [{ label: "View Repository", url: "https://github.com/me/cpu" }]);
 });
 
 test("only caret moves and typing may wait", (t) => {
@@ -197,7 +234,7 @@ test("reports a failed connection once, without flickering", (t) => {
 });
 
 test("file on an SSH host without a project", async (t) => {
-  const { world, send } = setup(t, { workspace: null });
+  const { world, send } = setup(t, { workspace: null, settings: { "status.buttons.button1.enabled": true } });
   send("activeEditorChanged", { document: 1, revision: 1, name: "a.py", language: "python", path: null, remote: { host: "box", path: "/srv/app/a.py" } });
   await until(() => world.activity.buttons);
   assert.equal(world.activity.details, "In no workspace");
