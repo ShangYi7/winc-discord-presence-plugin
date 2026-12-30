@@ -1,7 +1,5 @@
 # Discord Presence
 
-[English](README.md) · 繁體中文 · [简体中文](README.zh-CN.md)
-
 在 Discord 狀態上顯示你正在編輯的檔案、專案、Git 儲存庫，以及經過的時間。這個插件參考 [VSCord](https://github.com/leonardssh/vscord) 製作，設定名稱也相同。
 
 ![Discord 狀態：專案、檔案、帶有 Winc 小圖示的 Markdown 圖示和經過時間](images/preview.png)
@@ -63,3 +61,10 @@
 - 問題數只算已開啟的檔案，而且語言伺服器要支援 pull diagnostics。不支援時 `{problems}` 會是空的。
 - 沒有編輯器名稱清單。想顯示成別的名稱，請填自己的 Discord 應用程式 ID。
 - 每個 Winc 視窗各有一條連線，要顯示哪一個由 Discord 決定。
+
+## 其他語言
+
+Winc 的插件概覽會依介面語言自動載入說明，並將內文連結顯示為純文字，無法直接點擊。想閱讀其他語言版本，請從已安裝插件的 `⋯` 選單開啟 `README` 分頁，或在 GitHub 檢視對應檔案：
+
+- [English (`README.md`)](README.md)
+- [简体中文 (`README.zh-CN.md`)](README.zh-CN.md)

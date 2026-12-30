@@ -1,7 +1,5 @@
 # Discord Presence
 
-English · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-CN.md)
-
 Shows the file, project, Git repository and elapsed time you are working on in your Discord status. It is based on [VSCord](https://github.com/leonardssh/vscord) and uses the same setting names.
 
 ![Discord status showing the project, the file, the Markdown icon with a small Winc icon and the elapsed time](images/preview.png)
@@ -63,3 +61,10 @@ The text, image and button settings accept these variables:
 - The problem count covers only open files and needs a language server that supports pull diagnostics. Without one, `{problems}` is empty.
 - There is no list of editor names. To appear under another name, enter your own Discord application ID.
 - Each Winc window has its own connection, and Discord chooses which one to show.
+
+## Other languages
+
+Winc's plugin overview loads the README for your interface language automatically and renders links as plain text. To read another language, open `README` from the installed plugin's `⋯` menu or view the files on GitHub:
+
+- [繁體中文 (`README.zh-Hant.md`)](README.zh-Hant.md)
+- [简体中文 (`README.zh-CN.md`)](README.zh-CN.md)
