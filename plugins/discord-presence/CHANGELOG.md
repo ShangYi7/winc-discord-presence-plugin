@@ -10,10 +10,13 @@
 - 移除 `README.md`、`README.zh-Hant.md`、`README.zh-CN.md` 頂部容易誤導的三語切換列，保留三份在地化檔名以維持 Winc 依介面語系自動載入；改於各檔文末新增其他語言導覽小節（附相對 Markdown 連結），說明 Winc 概覽將內文連結顯示為純文字，可改由已安裝插件的 `⋯` 選單開啟 `README` 分頁或於 GitHub 檢視其他語言。
 - 補齊 GitHub 專案首頁根目錄簡體中文說明並修正三語語言列缺少簡體中文入口的問題。
 - 於專案根目錄新增 `README.zh-CN.md`（保留預覽圖片、開發與發佈步驟並指向 `plugins/discord-presence/README.zh-CN.md`），同步於根目錄 `README.md` 與 `README.zh-Hant.md` 頂部語言列補上 `简体中文` 連結。
+- 修復 `test/discord.test.mjs` 的頻率限制測試在負載較高的 CI 環境（如 macOS x64）偶發先讀到 `caret 2` 而非 `switched` 的問題。
+- 將 `test/discord.test.mjs` 中 `caret moves leave one update free, and the limit is never exceeded` 對預期送達的活動改以 `until(...)` 同步等待 IPC 寫入完成，取代固定 40ms `setTimeout`，同時維持保留更新額度、切換檔案優先級與頻率上限斷言。
 - **修改檔案**：
   - `README.md`
   - `README.zh-Hant.md`
   - `README.zh-CN.md`
+  - `test/discord.test.mjs`
   - `plugins/discord-presence/plugin.json`
   - `plugins/discord-presence/lib/presence.mjs`
   - `plugins/discord-presence/README.md`
