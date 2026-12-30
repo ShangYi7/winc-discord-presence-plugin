@@ -108,14 +108,19 @@ for (const { name, command, skip } of targets) {
     await exit();
   });
 
-  test(`${name}: reads the file size and Git, and saves a choice from the menu`, { skip }, async (t) => {
-    const { world, folder, send, saved, activity, exit } = await start(t, command, {
-      "status.state.text.editing": "{file_name} {git_branch} {file_size}",
-    });
+  test(`${name}: reads the file size and Git, toggles View Repository button, and saves a choice from the menu`, { skip }, async (t) => {
+    const baseSettings = { "status.state.text.editing": "{file_name} {git_branch} {file_size}" };
+    const { world, folder, send, saved, activity, exit } = await start(t, command, baseSettings);
     const file = path.join(folder, "alu.v");
     writeFileSync(file, "x".repeat(2048));
     send("activeEditorChanged", { document: 1, revision: 1, name: "alu.v", language: "verilog", path: file, remote: null, readOnly: false });
-    await until(() => activity()?.state === "alu main 2 KiB" && activity().buttons?.[0].url === "https://github.com/me/cpu", 10_000);
+    await until(() => activity()?.state === "alu main 2 KiB", 10_000);
+    assert.equal(activity().buttons, undefined);
+    assert.doesNotMatch(JSON.stringify(activity()), /github\.com\/me\/cpu/);
+    send("settingsChanged", { settings: settingsWith({ ...baseSettings, "status.buttons.button1.enabled": true }) });
+    await until(() => activity()?.buttons?.[0]?.url === "https://github.com/me/cpu", 10_000);
+    send("settingsChanged", { settings: settingsWith({ ...baseSettings, "status.buttons.button1.enabled": false }) });
+    await until(() => activity()?.buttons === undefined, 10_000);
     world.pick = "Always turn off in this project";
     send("statusClicked", {});
     await until(() => saved()?.workspaces?.["/work/cpu"] === false, 10_000);

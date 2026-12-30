@@ -41,7 +41,8 @@ test("default editing status", () => {
   assert.equal(activity.assets.large_text, "Editing a VERILOG file");
   assert.equal(activity.assets.small_image, "https://winc.si/apple-touch-icon.png");
   assert.equal(activity.assets.small_text, "Winc");
-  assert.deepEqual(activity.buttons, [{ label: "View Repository", url: "https://github.com/me/cpu" }]);
+  assert.equal(activity.buttons, undefined);
+  assert.doesNotMatch(JSON.stringify(activity), /github\.com\/me\/cpu/);
 });
 
 test("file and project variables", () => {
@@ -123,7 +124,13 @@ test("a hidden project can have its own text", () => {
 
 test("hidden Git repositories, owners and hosts", () => {
   for (const [key, value] of [["repositories", "me/cpu"], ["organizations", "^me$"], ["gitHosts", "github"]]) {
-    const activity = build({ settings: { [`ignore.${key}`]: value, "status.details.text.editing": "{git_url}{git_repo}x" } });
+    const activity = build({
+      settings: {
+        "status.buttons.button1.enabled": true,
+        [`ignore.${key}`]: value,
+        "status.details.text.editing": "{git_url}{git_repo}x",
+      },
+    });
     assert.equal(activity.buttons, undefined, key);
     assert.equal(activity.details, "x\u200b", key);
   }
@@ -136,6 +143,7 @@ test("an invalid regular expression is compared as plain text", () => {
 
 test("buttons follow Git and idling, and skip invalid addresses", () => {
   const settings = {
+    "status.buttons.button1.enabled": true,
     "status.buttons.button1.active.enabled": true,
     "status.buttons.button1.active.label": "x".repeat(40),
     "status.buttons.button1.active.url": "https://example.com",
@@ -147,9 +155,86 @@ test("buttons follow Git and idling, and skip invalid addresses", () => {
   const [button, ...rest] = build({ git: null, settings }).buttons;
   assert.equal(button.label.length, 32);
   assert.equal(rest.length, 0);
-  assert.equal(build({ git: null }).buttons, undefined);
-  assert.equal(build({ idle: true }).buttons.length, 1);
+  assert.equal(build({ git: null, settings: { "status.buttons.button1.enabled": true } }).buttons, undefined);
+  assert.equal(build({ idle: true }).buttons, undefined);
+  assert.deepEqual(build({ idle: true, settings: { "status.buttons.button1.enabled": true } }).buttons, [
+    { label: "View Repository", url: "https://github.com/me/cpu" },
+  ]);
   assert.equal(isPublicUrl("https://localhost/x"), false);
+});
+
+test("View Repository button is off by default, when missing from old settings, and toggles cleanly", () => {
+  const internalGit = {
+    name: "secret",
+    branch: "main",
+    remote: {
+      protocol: "https",
+      resource: "git.corp.internal",
+      host: "git.corp.internal",
+      port: "",
+      owner: "team",
+      name: "secret",
+      href: "https://git.corp.internal/team/secret",
+      url: "https://git.corp.internal/team/secret",
+    },
+  };
+
+  // Fresh defaults (public and internal hosts, active and idle) must not emit button or repo URL
+  for (const repo of [git, internalGit]) {
+    for (const idle of [false, true]) {
+      const activity = build({ git: repo, idle });
+      assert.equal(activity.buttons, undefined);
+      assert.doesNotMatch(JSON.stringify(activity), new RegExp(repo.remote.host.replaceAll(".", "\\.")));
+    }
+  }
+
+  // Legacy settings missing the button1 toggle (or git sub-toggles) must not emit button or repo URL
+  const missingToggle = settingsWith();
+  delete missingToggle["status.buttons.button1.enabled"];
+  const legacyMissing = buildActivity({
+    settings: missingToggle,
+    editor: { name: "alu.v", language: "verilog", location: { path: "C:\\work\\cpu\\rtl\\alu.v", remote: null }, readOnly: false },
+    workspace: { path: "C:\\work\\cpu", remote: null },
+    folders: [],
+    position: { line: 1, column: 1 },
+    lineCount: 10,
+    fileSize: "1 KiB",
+    problems: null,
+    git,
+    idle: false,
+    privacy: false,
+    startedAt: 5,
+    fileMapping: [],
+  });
+  assert.equal(legacyMissing.buttons, undefined);
+  assert.doesNotMatch(JSON.stringify(legacyMissing), /github\.com\/me\/cpu/);
+
+  const missingGitToggle = settingsWith({ "status.buttons.button1.enabled": true });
+  delete missingGitToggle["status.buttons.button1.git.active.enabled"];
+  assert.equal(buildActivity({
+    settings: missingGitToggle,
+    editor: { name: "alu.v", language: "verilog", location: { path: "C:\\work\\cpu\\rtl\\alu.v", remote: null }, readOnly: false },
+    workspace: { path: "C:\\work\\cpu", remote: null },
+    folders: [],
+    position: { line: 1, column: 1 },
+    lineCount: 10,
+    fileSize: "1 KiB",
+    problems: null,
+    git,
+    idle: false,
+    privacy: false,
+    startedAt: 5,
+    fileMapping: [],
+  }).buttons, undefined);
+
+  // Manual opt-in shows View Repository regardless of host, and turning off hides it again
+  assert.deepEqual(build({ git, settings: { "status.buttons.button1.enabled": true } }).buttons, [
+    { label: "View Repository", url: "https://github.com/me/cpu" },
+  ]);
+  assert.deepEqual(build({ git: internalGit, settings: { "status.buttons.button1.enabled": true } }).buttons, [
+    { label: "View Repository", url: "https://git.corp.internal/team/secret" },
+  ]);
+  assert.equal(build({ git, settings: { "status.buttons.button1.enabled": false } }).buttons, undefined);
 });
 
 test("custom file languages ignore invalid lines", () => {

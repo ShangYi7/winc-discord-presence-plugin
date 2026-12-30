@@ -59,11 +59,13 @@ export function isExcluded(patterns, text) {
 
 /**
  * Replaces all variables in one pass, so that a file name containing "{git_url}" is not expanded again.
- * @param {string} template
+ * @param {unknown} template
  * @param {Record<string, string>} values
  */
 export const expand = (template, values) =>
-  template.replace(/\{(\w+)\}/g, (whole, key) => (Object.hasOwn(values, key) ? values[key] : whole)).trim();
+  String(template ?? "")
+    .replace(/\{(\w+)\}/g, (whole, key) => (Object.hasOwn(values, key) ? values[key] : whole))
+    .trim();
 
 /**
  * Fits the text into Discord's limits of 2 to 128 characters.
