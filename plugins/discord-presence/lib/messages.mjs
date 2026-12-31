@@ -65,7 +65,7 @@ const ZH_CN = {
 };
 
 /** @type {Record<MessageKey, string>} */
-const ZH_HANT = {
+const ZH_TW = {
   "status.connecting": "Discord…",
   "status.connected": "Discord",
   "status.offline": "Discord：未連線",
@@ -96,7 +96,7 @@ const ZH_HANT = {
 };
 
 /** @type {Record<string, Record<MessageKey, string>>} */
-export const MESSAGES = { "en-US": EN, "zh-CN": ZH_CN, "zh-Hant": ZH_HANT };
+export const MESSAGES = { "en-US": EN, "zh-CN": ZH_CN, "zh-TW": ZH_TW };
 
 /**
  * @param {string} locale

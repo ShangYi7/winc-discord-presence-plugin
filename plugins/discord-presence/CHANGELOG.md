@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2（2026-12-31）
+
+- 修正繁中介面下的 Discord 狀態列、通知與選單。Winc 0.4.0 回報簡中時，依一般使用者設定的介面語言還原繁中，並翻譯預設狀態範本及隱私模式的替代文字。
+- 繁中說明及清單翻譯統一使用 `zh-TW`。移除插件頁手動切換語言的段落，並在專案首頁記錄 Winc 0.4.0 對總覽、設定名稱與 README 的語系限制。
+- 修改檔案
+  - `README.md`、`README.zh-CN.md`、`README.zh-Hant.md`（更名為 `README.zh-TW.md`）
+  - `plugins/discord-presence/README.md`、`plugins/discord-presence/README.zh-CN.md`、`plugins/discord-presence/README.zh-Hant.md`（更名為 `plugins/discord-presence/README.zh-TW.md`）
+  - `plugins/discord-presence/locales/zh-Hant.json`（更名為 `plugins/discord-presence/locales/zh-TW.json`）
+  - `plugins/discord-presence/CHANGELOG.md`、`plugins/discord-presence/plugin.json`、`plugins/discord-presence/lib/controller.mjs`、`plugins/discord-presence/lib/messages.mjs`、`plugins/discord-presence/lib/presence.mjs`、`plugins/discord-presence/lib/locale.mjs`、`plugins/discord-presence/lib/templates.mjs`、`test/locale.test.mjs`
+
 ## 0.1.1 (2026-12-30)
 
 ### 公開更新摘要

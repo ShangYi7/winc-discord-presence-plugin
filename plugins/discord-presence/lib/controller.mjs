@@ -5,6 +5,7 @@ import { countProblems, DocumentTracker } from "./documents.mjs";
 import { formatSize, fullPath, locationKey, parentOf } from "./files.mjs";
 import { readGit } from "./git.mjs";
 import { parseFileMapping } from "./languages.mjs";
+import { resolveWincLocale } from "./locale.mjs";
 import { message } from "./messages.mjs";
 import { buildActivity, listOf } from "./presence.mjs";
 
@@ -45,6 +46,7 @@ export class Controller {
     this.pollMs = pollMs ?? POLL_MS;
 
     this.locale = "en-US";
+    this.reportedLocale = "en-US";
     /** @type {import("./presence.mjs").Settings} */
     this.settings = {};
     /** @type {ReturnType<typeof parseFileMapping>} */
@@ -93,7 +95,8 @@ export class Controller {
   handle({ method, params }) {
     switch (method) {
       case "winc/initialize":
-        this.locale = params.locale ?? this.locale;
+        this.reportedLocale = params.locale ?? this.reportedLocale;
+        this.locale = resolveWincLocale(this.reportedLocale);
         this.workspace = params.workspace ?? null;
         this.folders = params.folders ?? [];
         this.state = this.store.read();
@@ -105,6 +108,8 @@ export class Controller {
         this.touch();
         break;
       case "winc/settingsChanged":
+        this.reportedLocale = params.locale ?? this.reportedLocale;
+        this.locale = resolveWincLocale(this.reportedLocale);
         this.applySettings(params.settings ?? {});
         this.touch();
         break;
@@ -331,6 +336,7 @@ export class Controller {
       sharing && this.allowed
         ? buildActivity({
             settings,
+            locale: this.locale,
             editor: this.editor,
             workspace: this.workspace,
             folders: this.folders,

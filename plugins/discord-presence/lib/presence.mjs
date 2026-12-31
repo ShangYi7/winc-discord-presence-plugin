@@ -2,6 +2,7 @@
 /** Pure functions that turn the editor state into a Discord activity. */
 import { baseName, fullPath, relativeParts, splitName } from "./files.mjs";
 import { ICON_BASE, resolveLanguage } from "./languages.mjs";
+import { localizeActivitySettings } from "./templates.mjs";
 
 const MAX_TEXT = 128;
 const MAX_LABEL = 32;
@@ -16,6 +17,7 @@ const MAX_URL = 512;
  * @typedef {Record<string, any>} Settings Uses the setting keys of plugin.json
  * @typedef {{
  *   settings: Settings,
+ *   locale?: string,
  *   editor: Editor | null,
  *   workspace: Location | null,
  *   folders: Location[],
@@ -157,6 +159,8 @@ function variables(snapshot, { ignored, gitHidden }) {
       )
     : 0;
   const repository = gitHidden || ignored ? null : git;
+  const problemLabel = snapshot.locale === "zh-TW" ? "問題"
+    : snapshot.locale === "zh-CN" ? "问题" : total === 1 ? "problem" : "problems";
 
   /** @type {Record<string, string>} */
   const values = {
@@ -181,7 +185,7 @@ function variables(snapshot, { ignored, gitHidden }) {
     a_LANG: withArticle(upper),
     lang_icon: language.icon,
     problems_count: problemsOn ? number(total) : "",
-    problems_pluralize: total === 1 ? "problem" : "problems",
+    problems_pluralize: problemLabel,
     problems_count_errors: number(problems?.error),
     problems_count_warnings: number(problems?.warning),
     problems_count_infos: number(problems?.info),
@@ -200,16 +204,20 @@ function variables(snapshot, { ignored, gitHidden }) {
     git_url: repository?.remote?.url ?? "",
   };
   if (privacy) {
+    const hidden = snapshot.locale === "zh-TW" ? ["某個檔案", "某個資料夾", "某個工作區", "資料夾中的某個檔案"]
+      : snapshot.locale === "zh-CN" ? ["某个文件", "某个文件夹", "某个工作区", "文件夹中的某个文件"]
+      : ["a file", "a folder", "a workspace", "a file in a folder"];
+    const [file, folder, workspace, fileInFolder] = hidden;
     Object.assign(values, {
-      file_name: "a file",
+      file_name: file,
       file_extension: "",
-      folder_and_file: "a file in a folder",
-      relative_file_path: "a file",
-      directory_name: "a folder",
-      full_directory_name: "a folder",
-      workspace: "a workspace",
-      workspace_folder: "a workspace",
-      workspace_and_folder: "a workspace",
+      folder_and_file: fileInFolder,
+      relative_file_path: file,
+      directory_name: folder,
+      full_directory_name: folder,
+      workspace,
+      workspace_folder: workspace,
+      workspace_and_folder: workspace,
     });
   }
   if (ignored) {
@@ -266,11 +274,13 @@ export function isPublicUrl(text) {
 }
 
 /**
- * @param {Snapshot} snapshot
+ * @param {Snapshot} original
  * @returns {object | null} null shows no status
  */
-export function buildActivity(snapshot) {
-  const { settings, idle } = snapshot;
+export function buildActivity(original) {
+  const settings = localizeActivitySettings(original.settings, original.locale);
+  const snapshot = { ...original, settings };
+  const { idle } = snapshot;
   if (idle && settings["status.idle.disconnectOnIdle"]) return null;
 
   const status = statusOf(snapshot);

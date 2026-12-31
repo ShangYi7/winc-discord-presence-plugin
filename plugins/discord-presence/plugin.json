@@ -6,7 +6,7 @@
   "id": "shangyi7.discord-presence",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "winc": ">=0.4.0",
   "categories": [
     "tools"

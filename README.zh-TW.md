@@ -2,11 +2,13 @@
 
 [English](README.md) · 繁體中文 · [简体中文](README.zh-CN.md)
 
-這個 [Winc](https://winc.si) 插件會把你正在編輯的內容顯示在 Discord 狀態上。安裝和設定方式請看[插件說明](plugins/discord-presence/README.zh-Hant.md)。
+這個 [Winc](https://winc.si) 插件會把你正在編輯的內容顯示在 Discord 狀態上。安裝和設定方式請看[插件說明](plugins/discord-presence/README.zh-TW.md)。
 
 ![Discord 狀態：專案、檔案、帶有 Winc 小圖示的 Markdown 圖示和經過時間](plugins/discord-presence/images/preview.png)
 
 ## 開發
+
+Winc 0.4.0 即使已啟用繁體中文語言包，仍會用 `zh-CN` 選擇插件總覽、設定名稱與 README。可在 GitHub 直接開啟上方的繁中說明。插件執行時會另外辨識繁中介面，套用繁中的狀態列、選單、通知與預設狀態範本。
 
 開發時需要 Node.js 20.10 以上。做好的插件已經包含執行環境 [Bun](https://bun.com)，使用者不用安裝 Node.js。
 
